@@ -4,107 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ranking claims audit</title>
-<meta name="description" content="Three published claims from Meta and Booking.com about ranking systems, checked on public data. Pick a feature to ship and see what it did to clicks.">
-<meta property="og:title" content="Ranking claims audit"><meta property="og:description" content="Three published claims about ranking systems, checked on public data."><meta property="og:image" content="https://hallaai.github.io/ranking-claims-audit/assets/preview.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffcbd6'/><rect x='5' y='8' width='22' height='6' fill='none' stroke='%231d2a94' stroke-width='2'/><rect x='4' y='18' width='11' height='8' fill='%231d2a94'/></svg>">
+<meta name="description" content="Re-rank a video feed yourself and see what earns clicks. Three published claims from Meta and Booking.com about ranking systems, checked on public data.">
+<meta name="theme-color" content="#35104a">
+<meta property="og:title" content="Ranking claims audit"><meta property="og:description" content="Re-rank a video feed and see what earns clicks. Three published claims from Meta and Booking.com, checked on public data."><meta property="og:image" content="https://hallaai.github.io/ranking-claims-audit/assets/preview.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2335104a'/><rect x='6' y='5' width='12' height='22' rx='3' fill='%23ffc21a'/><rect x='21' y='9' width='6' height='14' rx='2' fill='%23ff5a72'/></svg>">
 <style>
-@font-face{font-family:Familjen;src:url(assets/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light;--pink:#ffcbd6;--ink:#1d2a94;--text:#20243f;--soft:#5a5f80;--line:#cfd3ea;--sheet:#fff}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--sheet);color:var(--text);font:18px/1.55 Familjen,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-h1,h2,h3{color:var(--ink);font-weight:700;line-height:1.06;letter-spacing:-.022em;margin:0;text-wrap:balance}
-h1{font-size:clamp(40px,6.4vw,76px)}h2{font-size:clamp(31px,4.2vw,48px)}h3{font-size:22px;letter-spacing:-.01em;line-height:1.25}
-p{margin:0 0 16px;max-width:64ch}a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1.5px}
-.w{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}
-.hero{background:var(--pink);color:var(--ink);padding-bottom:clamp(36px,5vw,68px)}
-nav{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:clamp(20px,4vw,48px)}nav a{min-height:48px;display:flex;align-items:center;text-decoration:none}nav a:first-child{font-weight:700;margin-right:auto}nav a:hover{text-decoration:underline}
-.hero p{margin-top:18px;font-size:20px}
-.pick{list-style:none;margin:30px 0 0;padding:0;border-top:2px solid var(--ink)}
-.pick button{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr;gap:6px 24px;align-items:center;width:100%;min-height:64px;padding:10px 8px;border:0;border-bottom:1px solid var(--ink);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.pick button:hover:not(:disabled),.pick .mine button{background:#ffe3e9}.pick button:disabled{cursor:default}.pick .n{font-weight:600;font-size:20px;line-height:1.2}
-.bars{display:grid;gap:5px}.b{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.1;height:20px}.b i{display:block;height:16px;border:2px solid var(--ink);flex:none;width:calc((100% - 150px)*var(--v));min-width:3px}.b.real i{background:var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}.b.real{display:none}.open .b.real{display:flex}
-.key{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:14px;font-size:16px}.key span{display:flex;align-items:center;gap:9px}.key i{width:26px;height:14px;border:2px solid var(--ink)}.key .f{background:var(--ink)}
-.say{min-height:112px;margin-top:22px}.say p{margin:0 0 14px}.say strong{font-size:clamp(23px,2.6vw,30px);line-height:1.2;display:block;margin-bottom:6px;letter-spacing:-.01em}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);background:none;color:var(--ink);font:600 17px/1.2 Familjen,system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:var(--ink);color:#fff}
-:focus-visible{outline:3px solid #d1305c;outline-offset:3px}
-.case{padding-block:clamp(52px,7vw,96px);border-bottom:2px solid var(--ink)}.case:last-of-type{border:0}
-.lead{max-width:22ch;max-width:min(100%,800px);margin-bottom:clamp(26px,3.5vw,44px)}.lead p{font-size:20px;margin:16px 0 0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
-.fig{margin:0}.fig figcaption{color:var(--soft);font-size:16px;margin-top:14px;max-width:60ch}.fig h3{margin-bottom:16px}
-.r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:18px;align-items:baseline}.r b{color:var(--ink);font-size:26px;line-height:1.1}.r i{grid-column:1/-1;display:block;height:24px;border:2px solid var(--ink);width:calc(100%*var(--v));min-width:4px;transition:width .35s}.r .f{background:var(--ink)}
-label{display:block;font-weight:600;margin-bottom:6px;color:var(--ink)}input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}.ticks{display:flex;justify-content:space-between;font-size:16px;color:var(--soft);margin:-4px 0 26px}
-svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:17px Familjen,system-ui,sans-serif;fill:var(--text)}
-.wrong{background:var(--pink);color:var(--ink);padding-block:clamp(52px,7vw,92px)}.wrong .big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin:30px 0;max-width:820px}.wrong b{display:block;margin-bottom:6px;font-size:clamp(29px,6vw,68px);line-height:1;letter-spacing:-.03em}
-ul.plain{padding-left:22px;margin:0}ul.plain li{margin-bottom:12px;max-width:60ch}
-footer{background:var(--ink);color:#fff;padding-block:clamp(44px,6vw,72px)}footer h2{color:#fff}footer p{margin-top:16px}footer a{color:#fff}footer .btn{border-color:#fff;color:#fff}footer .btn:hover{background:#fff;color:var(--ink)}.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.pick button{grid-template-columns:minmax(0,1fr);padding-block:12px}.b i{width:calc((100% - 128px)*var(--v))}nav a:first-child{width:100%}nav{gap:0 22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@font-face{font-family:Anybody;src:url(assets/anybody-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(assets/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--plum:#35104a;--deep:#220733;--sun:#ffc21a;--coral:#ff5a72;--mint:#a9f0cf;--blue:#2b3cff;--milk:#fff8ee}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--plum);color:var(--plum);font:18px/1.5 Instrument,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Anybody,Impact,sans-serif;font-weight:850;font-stretch:112%;line-height:.98;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,6vw,82px);font-stretch:100%}h2{font-size:clamp(32px,4.9vw,66px)}h3{font-size:20px;line-height:1.25;margin:0 0 10px}
+p{margin:0 0 16px;max-width:60ch}a{color:inherit;text-underline-offset:4px}.big{font-size:clamp(19px,1.8vw,23px);line-height:1.42}
+.w{max-width:1240px;margin:auto;padding-inline:max(18px,3.4vw)}
+button,.btn{font:600 17px/1.2 Instrument,system-ui,sans-serif;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:12px 22px;border-radius:25px;background:var(--plum);color:#fff;text-decoration:none}.btn:hover{background:var(--deep);text-decoration:underline}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--plum)}
+/* hero */
+.hero{color:var(--milk);padding-bottom:clamp(40px,5vw,72px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}nav a{min-height:48px;display:flex;align-items:center;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin:clamp(8px,2vw,28px) 0 clamp(18px,2.6vw,34px)}.top p{margin:0}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:600}.who svg{width:40px;height:40px;flex:none}
+.feed{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.vid{position:relative;aspect-ratio:9/15;border-radius:16px;overflow:hidden;transition:opacity .4s}.vid svg.s{width:100%;height:100%;display:block}
+.vid .t{position:absolute;left:10px;bottom:7px;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 3px #0009}
+.vid .h{position:absolute;right:8px;top:8px;width:34px;height:34px;opacity:0;transform:scale(.2);transition:.35s cubic-bezier(.3,1.7,.5,1)}.vid.on.love .h{opacity:1;transform:none}
+.vid:not(.on){opacity:.26}
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;font-size:16px}.rail span{border-top:3px solid var(--sun);padding-top:6px}.rail span+span{border-color:#fff4}
+.opts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}
+.opts button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#ffffff14;border:2px solid #ffffff3d;border-radius:18px;padding:13px 13px 12px;color:var(--milk);min-height:104px}
+.opts button:hover{background:#ffffff26}.opts button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--deep)}
+.opts small{font-size:16px;font-weight:500;margin-top:auto}.opts .m{display:block;width:100%;height:7px;border-radius:4px;background:#ffffff2b;margin-top:4px}.opts [aria-pressed=true] .m{background:#35104a33}.opts .m i{display:block;height:100%;border-radius:4px;background:currentColor}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 34px;align-items:center;margin-top:26px;min-height:112px}.out .num{font-size:clamp(58px,9vw,124px);color:var(--sun);font-variant-numeric:tabular-nums}.out p{margin:0}.out strong{display:block;font-size:clamp(20px,2.2vw,28px);line-height:1.2;margin-bottom:5px}
+.note{font-size:16px;line-height:1.45;margin:18px 0 0;opacity:.86;max-width:78ch}
+/* cases */
+section{padding-block:clamp(56px,7.5vw,112px)}.c1{background:var(--blue);color:#fff}.c2{background:var(--sun)}.c3{background:var(--mint)}.c4{background:var(--coral);color:var(--deep)}.c5{background:var(--milk)}
+.c1 .btn{background:#fff;color:var(--blue)}
+.lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px 56px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}.lead p{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px 56px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.seg button{min-height:48px;padding:10px 18px;border-radius:24px;border:2px solid currentColor;background:none}.seg button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}.c3 .seg button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+#dots{display:block;width:100%;height:auto;overflow:visible}#dots circle{transition:cx .9s cubic-bezier(.3,.9,.3,1)}#dots text{font:600 17px Instrument,sans-serif;fill:#fff}
+.stat{font-size:clamp(56px,7vw,96px)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:16px;margin-top:10px}.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+#crowd{display:grid;grid-template-columns:repeat(20,1fr);gap:7px}#crowd span{display:grid;gap:1px;border-radius:4px;overflow:hidden;padding:0;transition:.3s}#crowd span i{display:block;aspect-ratio:1.7;transition:background .3s}#crowd .rnd{outline:3px solid var(--plum);outline-offset:1px}
+label{display:block;font-weight:700;margin:22px 0 2px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--plum)}.ticks{display:flex;justify-content:space-between;font-size:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}.duo .num{font-size:clamp(46px,5.4vw,76px);font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:620px}.pair .vid{opacity:1}.pair .drop svg.s{filter:saturate(calc(1 - var(--d)));opacity:calc(1 - var(--d)*.8)}
+#ci{display:block;width:100%;height:auto;margin-top:22px;overflow:visible}#ci text{font:600 17px Instrument,sans-serif;fill:var(--plum)}#ci .mv{transition:.6s cubic-bezier(.3,.9,.3,1)}
+.c4 .duo{max-width:900px;margin:34px 0 26px}.c4 .num{font-size:clamp(44px,8.4vw,116px)}.c4 .btn{background:var(--deep)}
+.c5 ul{padding-left:20px;margin:0}.c5 li{margin-bottom:12px;max-width:58ch}
+footer{color:var(--milk);padding-block:clamp(48px,6vw,84px)}footer .act{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 32px}footer .btn{background:var(--sun);color:var(--deep)}footer .btn+.btn{background:#ffffff22;color:#fff}
+@media(max-width:820px){.vid{aspect-ratio:9/13}#dots text,#ci text{font-size:28px!important}.out p{font-size:17px}.top,.lead,.two{grid-template-columns:minmax(0,1fr)}.feed{grid-template-columns:repeat(4,1fr);gap:8px;row-gap:34px}.vid{border-radius:12px}.vid .t{font-size:14px;left:7px;bottom:4px}.vid .h{width:27px;height:27px;right:5px;top:5px}.rail{display:block;margin:0;height:0}.rail span{position:absolute;border:0;padding:0}.rail span:first-child{display:none}.feedw{position:relative}.rail span+span{top:50%;transform:translateY(-50%)}.opts{grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.opts button{min-height:92px;padding:11px 12px}.out{gap:4px 18px;grid-template-columns:minmax(0,1fr);margin-top:20px}#crowd{grid-template-columns:repeat(20,1fr);gap:4px}#crowd span{border-radius:2px}#crowd .rnd{outline-width:2px;outline-offset:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cats" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#ff8f6b"/><circle cx="68" cy="28" r="42" fill="#ffb08f"/><path d="M0 118h90v32H0z" fill="#d9543f"/><path d="M20 128c0-34 8-50 25-50s25 16 25 50z" fill="#2b2140"/><path d="M69 122c16 0 14-22 6-26" fill="none" stroke="#2b2140" stroke-width="7" stroke-linecap="round"/><path d="M23 70 25 38l13 11h14l13-11 2 32c0 13-9 20-22 20s-22-7-22-20z" fill="#2b2140"/><path d="m28 45 7 6-7 5zM62 45l-7 6 7 5z" fill="#ff8f6b"/><ellipse cx="36" cy="66" rx="5.5" ry="6.5" fill="#ffe45c"/><ellipse cx="54" cy="66" rx="5.5" ry="6.5" fill="#ffe45c"/><ellipse cx="36" cy="66" rx="1.8" ry="5"/><ellipse cx="54" cy="66" rx="1.8" ry="5"/><path d="m42 75h6l-3 4z" fill="#ff8f6b"/><path d="M45 79v3m-23-6 10 1m-10 5 10-2m36-4-10 1m10 5-10-2" stroke="#fff" stroke-width="1.2" fill="none"/></symbol>
+<symbol id="food" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#e8304f"/><circle cx="45" cy="88" r="55" fill="#f4586f"/><path d="M28 52c-8-9 6-13-1-23m18 20c-8-9 6-13-1-23m19 26c-8-9 6-13-1-23" stroke="#ffd9d0" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="80" rx="38" ry="13" fill="#fff4dc"/><ellipse cx="45" cy="80" rx="33" ry="10" fill="#ffb52e"/><path d="M16 79c7-7 12 6 19 0s12 6 19 0 12 5 19 0M20 84c7-6 12 5 18 0s12 5 18 0 8 3 12 0" stroke="#fff0b3" stroke-width="3" fill="none"/><ellipse cx="33" cy="75" rx="8" ry="5.5" fill="#fff"/><circle cx="33" cy="75" r="3.4" fill="#ff8a00"/><path d="m53 78 15-9 3 4-13 8z" fill="#2f8f4e"/><path d="M7 82c2 28 17 40 38 40s36-12 38-40c-8 14-68 14-76 0z" fill="#26356e"/><path d="M14 103c18 8 44 8 62 0" stroke="#ffb52e" stroke-width="3" fill="none"/><path d="m50 70 34-44m-28 46 32-40" stroke="#6b2b1a" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="music" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#7a3cff"/><path d="M-10 0h34l22 150H-10zM66 0h40v150H52z" fill="#965fff"/><path d="M0 120h90v30H0z" fill="#4b14b8"/><g transform="rotate(28 45 80)"><rect x="41" y="8" width="8" height="66" rx="2" fill="#5b2a18"/><path d="M38 6h14l-2 13H40z" fill="#ffd44a"/><path d="M45 62c16 0 17 12 13 20 11 6 9 36-13 36S21 88 32 82c-4-8-3-20 13-20z" fill="#ff9d2e"/><circle cx="45" cy="86" r="8" fill="#5b2a18"/><rect x="36" y="103" width="18" height="4" fill="#5b2a18"/><path d="M43 18v86m4-86v86" stroke="#fff" stroke-width=".9"/></g><path d="M15 50V32l13-4v18" fill="none" stroke="#fff" stroke-width="3"/><circle cx="12" cy="50" r="4.5" fill="#fff"/><circle cx="25" cy="46" r="4.5" fill="#fff"/></symbol>
+<symbol id="cars" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#ff5fa2"/><circle cx="45" cy="64" r="28" fill="#ffd75e"/><path d="M0 72h90v78H0z" fill="#4a2a86"/><path d="M38 72h14l38 78H0z" fill="#2c1a5b"/><path d="M45 76v8m0 7v11" stroke="#fff" stroke-width="3"/><path d="M8 72V38m0 2c-8-6-14 0-14 6m14-6c8-7 15 0 15 6m-15-6c-2-8 5-12 10-9" stroke="#24104a" stroke-width="3.5" fill="none"/><path d="m24 104 6-15c1-3 3-4 6-4h18c3 0 5 1 6 4l6 15c6 2 7 6 7 11v9H17v-9c0-5 1-9 7-11z" fill="#16c7d9"/><path d="m31 102 4-11h20l4 11z" fill="#dffbff"/><circle cx="26" cy="113" r="4" fill="#fff6b8"/><circle cx="64" cy="113" r="4" fill="#fff6b8"/><path d="M36 112h18v6H36z" fill="#0b6d85"/><path d="M20 123h10v8H20zm40 0h10v8H60z" fill="#150a2e"/></symbol>
+<symbol id="football" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#5fc9ff"/><path d="M0 70h90v80H0z" fill="#1fa35a"/><path d="M0 90h90v18H0zm0 36h90v24H0z" fill="#29b868"/><path d="M12 92V32h66v60" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 44h62M14 56h62M14 68h62M14 80h62M24 34v56m11-56v56m10-56v56m11-56v56m11-56v56" stroke="#ffffffa0" stroke-width="1"/><path d="M80 146C78 120 70 112 60 106" stroke="#ffffff90" stroke-width="3" fill="none" stroke-dasharray="4 6"/><circle cx="46" cy="98" r="19" fill="#fff"/><path d="m46 89 9 6-3 10H40l-3-10zM46 79l7 3-7 5-7-5zM65 96l-3 9-6-3 4-8zM27 96l3 9 6-3-4-8zM38 115l5-5h7l4 5-8 2z" fill="#20223a"/></symbol>
+<symbol id="hiking" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#9fe3ff"/><circle cx="66" cy="30" r="13" fill="#fff3a6"/><path d="M-10 104 32 40l46 64z" fill="#5a6fd6"/><path d="m32 40 14 20-7-2-6 7-6-7-7 1z" fill="#fff"/><path d="m30 110 36-50 40 50z" fill="#3f4fb0"/><path d="m66 60 11 14-6-1-5 5-5-6-4 1z" fill="#fff"/><path d="M0 104c30-12 60 4 90-6v52H0z" fill="#147a63"/><path d="M38 150c2-18 22-18 14-32-4-7-14-8-10-16" stroke="#ffe0a3" stroke-width="7" fill="none"/><path d="m12 134 9-26 9 26zm50 8 9-26 9 26z" fill="#0a4f45"/></symbol>
+<symbol id="plants" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#ffe07a"/><path d="M0 122h90v28H0z" fill="#f2b02c"/><path d="M45 100V46m0 40C22 88 14 74 14 58c18-2 30 8 31 28zm0-12c22 0 31-14 31-32-20-2-31 10-31 32zM45 52c-12-6-14-20-7-32 12 6 14 20 7 32z" fill="#128a55" stroke="#0a5f3b" stroke-width="2.5"/><path d="M24 98h42l-6 36H30z" fill="#e2543a"/><path d="M21 94h48v10H21z" fill="#c23e28"/></symbol>
+<symbol id="space" viewBox="0 0 90 150" preserveAspectRatio="xMidYMid slice"><rect width="90" height="150" fill="#101a5c"/><g fill="#fff"><circle cx="12" cy="20" r="1.6"/><circle cx="72" cy="16" r="2"/><circle cx="80" cy="60" r="1.5"/><circle cx="10" cy="84" r="2"/><circle cx="30" cy="10" r="1.2"/><circle cx="60" cy="38" r="1.2"/></g><circle cx="86" cy="140" r="46" fill="#3e58e8"/><circle cx="68" cy="128" r="7" fill="#2a40bd"/><g transform="rotate(24 42 74)"><path d="M42 28c15 12 16 38 11 58H31c-5-20-4-46 11-58z" fill="#fff"/><path d="M42 28c7 5 11 13 13 22H29c2-9 6-17 13-22z" fill="#ff4c5e"/><circle cx="42" cy="61" r="6.5" fill="#46d5ff" stroke="#101a5c" stroke-width="2.5"/><path d="M31 70 20 90l12-4zm22 0 11 20-12-4z" fill="#ff4c5e"/><path d="M34 88h16l-8 24z" fill="#ffc21a"/></g></symbol>
+<symbol id="heart" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#fff"/><path d="M17 27C7 20 6 11 12 9c3-1 5 2 5 3 0-1 2-4 5-3 6 2 5 11-5 18z" fill="#f0264b"/></symbol>
+</defs></svg>
 <header class="hero"><div class="w">
-<nav><a href="#top" id="top">Ranking claims audit</a><a href="#booking">Booking.com</a><a href="#bias">Meta: training logs</a><a href="#context">Meta: context</a><a href="https://github.com/hallaai/ranking-claims-audit">Code</a></nav>
-<h1>Which feature would you ship?</h1>
-<p>Six groups of features for a video recommender. The bars show how much each one improved the offline score, the number teams look at before launch. Pick one to see what it did to clicks.</p>
-<ul class="pick" id="pick"></ul>
-<div class="key"><span><i></i>Offline score (AUC within each user)</span><span id="k2" hidden><i class="f"></i>Clicks</span></div>
-<div class="say" id="say" aria-live="polite"></div>
+<nav aria-label="Main"><a href="#cases">See the three claims</a><a href="https://github.com/hallaai/ranking-claims-audit">Code</a></nav>
+<div class="top"><h1>Which feature would you ship?</h1><p class="big">You run a video feed. Six ways to improve the ranking are ready. Tap one and watch the feed re-rank, then see how many clicks it earned.</p></div>
+<div class="who"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#ff8f6b"/><circle cx="20" cy="17" r="8" fill="#5b2340"/><path d="M6 36c2-10 26-10 28 0a20 20 0 0 1-28 0z" fill="#5b2340"/></svg><span>This viewer loves cats, food and music</span></div>
+<div class="feedw"><div class="feed" id="feed"></div><div class="rail"><span>What the viewer sees</span><span>Ranked too low to be seen</span></div></div>
+<div class="opts" id="opts"></div>
+<div class="out" id="out" aria-live="polite"><p><strong>Pick a feature.</strong>The bars show its offline score, which teams check before launch.</p></div>
+<p class="note">The scores and clicks are measured: average effects over dozens of models trained on a public log from the video app Kuaishou. The eight videos and this viewer are a drawing of why it happens.</p>
 </div></header>
-<main>
-<section class="case" id="booking"><div class="w">
-<div class="lead"><h2>Booking.com says offline scores barely track business results</h2><p>In a 2019 paper, their engineers compared offline gains with live test results and found no clear link: a correlation of −0.1. I see something similar between close models. It mostly goes away when the score is computed on videos shown at random.</p></div>
-<div class="two"><figure class="fig"><h3>How well a better offline score predicts more clicks</h3>
-<div class="r"><span>Scored on the normal log</span><b>0.15</b><i style="--v:.15"></i></div>
-<div class="r"><span>Scored on randomly shown videos</span><b>0.87</b><i class="f" style="--v:.87"></i></div>
-<figcaption>Correlation between pairs of similar models, where 1 is a perfect match. Intervals: 0.03 to 0.28, and 0.79 to 0.93. The first score is overall AUC. The second is AUC within each user, which reaches only 0.02 on the normal log. It also has a built-in advantage: clicks were measured on the same random videos.</figcaption></figure>
-<div><p>A normal log records what the old system chose to show, on many different screens. A feature such as the time of day explains <em>when</em> people click. It says little about <em>which</em> video they would click, so it hardly changes the order.</p><p>I trained 87 models on a public log from the video app Kuaishou, then measured each one on 1.19 million videos that users were shown at random.</p><p>Before trusting an offline gain, ask whether the feature can change the order of the items at all.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/booking-offline-online">Read the Booking.com case</a></div></div>
+<main id="cases">
+<section class="c1"><div class="w">
+<div class="lead"><h2>Booking.com: better offline scores barely mean better business</h2><p class="big">They compared offline gains with live tests and found no clear link (correlation −0.1). I trained 87 models to see why. The score is not useless. It is computed on the wrong videos.</p></div>
+<div class="two"><div><div class="seg" id="seg"><button data-k="0" aria-pressed="true">Score on the normal log</button><button data-k="1" aria-pressed="false">Score on random videos</button></div>
+<svg id="dots" viewBox="0 0 640 400" role="img" aria-label="Each dot is one of 87 models: offline score across, clicks up"></svg>
+<div class="lg"><span><i style="background:#ffc21a"></i>knows the viewer’s taste by topic</span><span><i style="background:#fff"></i>does not</span></div></div>
+<div><div class="num stat" id="cor">0.65</div><p class="big" id="cort"></p><p>The normal log holds only what the old system chose to show, across very different screens. Showing a small share of videos at random gives a fairer test.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/booking-offline-online">Read the Booking.com case</a></div></div>
+<p class="note">Clicks were measured on the same random videos, which gives the second score some built-in advantage. I read Booking.com’s figures in an excerpt, not the full paper.</p>
 </div></section>
-<section class="case" id="bias"><div class="w">
-<div class="lead"><h2>Meta argues that learning from another system’s feed does little harm</h2><p>That holds if the old feed contained the situations the new model will create. If it never showed two videos on one topic, the model cannot learn that people tire of them, and it promises too much.</p></div>
-<div class="two"><figure class="fig"><h3>Add some randomness to the old feed</h3>
-<label for="mix">Share of feeds built at random: <span id="mv">0%</span></label><input type="range" id="mix" min="0" max="4" step="1" value="0" aria-describedby="mc"><div class="ticks" aria-hidden="true"><span>0%</span><span>1%</span><span>3%</span><span>10%</span><span>30%</span></div>
-<div class="r"><span>Over-promise</span><b id="op"></b><i id="opb"></i></div>
-<div class="r"><span>Real gain, out of about 7% possible</span><b id="rg"></b><i class="f" id="rgb"></i></div>
-<figcaption id="mc">A simulator I wrote, where the truth is known. The old feed avoids repeating a topic. Between 0% and 1% the difference is noise. Both bars use the same scale.</figcaption></figure>
-<div><figure class="fig"><h3>The same gap in real data</h3>
-<div class="r"><span>Click rate the model promised</span><b>44%</b><i style="--v:.876"></i></div>
-<div class="r"><span>Click rate it got</span><b>18%</b><i class="f" style="--v:.361"></i></div>
-<figcaption>A model trained on the normal Kuaishou log, tested on videos shown at random. This is a harder jump than Meta’s, where another system picks the candidates first.</figcaption></figure>
-<a class="btn" style="margin-top:24px" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/exposure-bias">Read the training log case</a></div></div>
+<section class="c2"><div class="w">
+<div class="lead"><h2>Meta: learning from an old feed does little harm</h2><p class="big">Only if the old feed made mistakes to learn from. This one never repeats a topic. A model trained on it cannot know that repeats bore people, so it promises clicks it will not get.</p></div>
+<div class="two"><div><div id="crowd" role="img" aria-label="One hundred feeds of six videos. Random ones are outlined."></div>
+<label for="mix">Feeds built at random: <span id="mv">0 in 100</span></label><input type="range" id="mix" min="0" max="4" step="1" value="0"><div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>3</span><span>10</span><span>30</span></div></div>
+<div><div class="duo"><div><div class="num" id="op"></div>promised too much</div><div><div class="num" id="rg"></div>real gain, of about 7% possible</div></div><p style="margin-top:22px" id="mt"></p>
+<p><b>On real data the gap was larger.</b> A model trained on the normal Kuaishou log promised a 44% click rate on random videos. It got 18%.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/exposure-bias">Read the old feed case</a></div></div>
+<p class="note">The slider shows results from my simulator, where the truth is known. The coloured feeds are a drawing. Going from 0 to 1 changes less than the noise. The real-data jump is harder than Meta’s, where another system picks the candidates first.</p>
 </div></section>
-<section class="case" id="context"><div class="w">
-<div class="lead"><h2>Meta’s new model looks at what is already in the feed. On public data I see no gain from that</h2><p>Meta reports 0.60% more watch time from it on its own apps, and I cannot check that. On a public log, knowing the earlier videos did not improve click prediction.</p></div>
-<div class="two"><figure class="fig"><h3>Change in prediction error from adding context</h3><svg id="forest" viewBox="0 0 400 330" role="img" aria-label="Change in prediction error. Planted 16-point effect: minus 0.69 percent. Planted 5-point effect: minus 0.10 percent. Planted 2-point effect: minus 0.01 percent, not distinguishable from zero. Real clicks: plus 0.006 percent, not distinguishable from zero."></svg>
-<figcaption>Dots are estimates and lines are 95% intervals. Further left means context helped more.</figcaption></figure>
-<div><p>A test that finds nothing has to prove it can find something. So I planted a fake effect: I removed some clicks after a repeated topic and asked the model to notice.</p><p>It clearly found a drop of 5 percentage points and missed one below 2. So a large effect of this kind is ruled out in this data. A small one is not. A direct count suggests that a repeat costs about half a point.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr">Read the context case</a></div></div>
+<section class="c3"><div class="w">
+<div class="lead"><h2>Meta: look at the videos already in the feed</h2><p class="big">Meta’s model does this and reports 0.60% more watch time on its own apps. On a public log I found no gain. But could my test have seen one? I planted fake effects to find out.</p></div>
+<div class="two"><div><div class="seg" id="plant"><button data-i="0" aria-pressed="false">Plant a 16-point drop</button><button data-i="1" aria-pressed="false">5 points</button><button data-i="2" aria-pressed="false">2 points</button><button data-i="3" aria-pressed="true">Real clicks</button></div>
+<div class="pair" id="pair"></div><svg id="ci" viewBox="0 0 640 120" role="img" aria-label="Change in prediction error with its 95 percent interval"></svg></div>
+<div><div class="num stat" id="pv" aria-live="polite"></div><p class="big" id="pt" style="margin-top:12px"></p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr">Read the context case</a></div></div>
 </div></section>
-<section class="wrong"><div class="w"><h2>My first version of that test was blind</h2>
-<p style="margin-top:16px;font-size:20px">I had already published “context adds nothing” from a small neural network. Then I ran the planted test on it.</p>
-<div class="big"><div><b>16 points</b>drop in clicks that I planted</div><div><b>0.001 points</b>drop that the network learned</div></div>
-<p>It would have said “no effect” whatever the data held. I replaced the test, corrected the write-up and made planted effects a standing rule for every case.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr#what-was-wrong-with-the-first-version">See what went wrong</a></div></section>
-<section class="case"><div class="w two"><h2>What this cannot show</h2><ul class="plain"><li>The real-data tests use one video app. Travel, shopping and banking may behave differently.</li><li>Clicks on random videos stand in for a live test. They are not one.</li><li>Nothing here disproves the live results that Meta or Booking.com reported.</li><li>I could not open the full Booking.com paper, so its figures come from an excerpt.</li></ul></div></section>
+<section class="c4"><div class="w"><h2>My first test was blind</h2><p class="big" style="margin-top:18px">I had already published “context adds nothing”, based on a small neural network. Then I planted an effect and asked the network to find it.</p>
+<div class="duo"><div><div class="num">16</div>points of lost clicks that I planted</div><div><div class="num">0.001</div>points that the network noticed</div></div>
+<p>It would have said “nothing” whatever the data held. I replaced the test and corrected the write-up. Every search for a missing effect now starts with a planted one.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr#what-was-wrong-with-the-first-version">See what went wrong</a></div></section>
+<section class="c5"><div class="w lead" style="margin-block:0;align-items:start"><h2>What this cannot show</h2><ul><li>All real data comes from one video app. Travel, shopping and banking may differ.</li><li>Clicks on random videos stand in for a live test. They are not one.</li><li>Nothing here disproves the live results of Meta or Booking.com.</li></ul></div></section>
 </main>
-<footer><div class="w"><h2>Run it yourself</h2><p>All the code and results are public. Everything ran on two processor cores, without a graphics card.</p><div class="act"><a class="btn" href="https://github.com/hallaai/ranking-claims-audit">Open the code on GitHub</a><a class="btn" href="https://hallaai.github.io/hallaai/">More by Sergei Aleshkin</a></div>
-<p style="margin-top:34px;font-size:16px">Papers: <a href="https://arxiv.org/abs/2612.25623">Generative Contextual Ranking</a> (Meta AI, 2026) and 150 Successful Machine Learning Models (Booking.com, KDD 2019). Data: KuaiRand. Independent work, not affiliated with either company.</p></div></footer>
+<footer><div class="w"><h2>Run it on your laptop</h2><p class="big" style="margin-top:18px">All code and results are public. Everything ran on two processor cores, with no graphics card.</p><div class="act"><a class="btn" href="https://github.com/hallaai/ranking-claims-audit">Open the code</a><a class="btn" href="https://hallaai.github.io/hallaai/">More by Sergei Aleshkin</a></div>
+<p class="note">Papers: <a href="https://arxiv.org/abs/2612.25623">Generative Contextual Ranking</a> (Meta AI, 2026) and 150 Successful Machine Learning Models (Booking.com, KDD 2019). Data: KuaiRand. Independent work, not affiliated with either company.</p></div></footer>
 <script>
 {
-const $=i=>document.getElementById(i);
-// average effect of adding each feature block: cases/booking-offline-online/results/zoo_extra.json
-const F=[['Tab and hour',.05254,.2],['Video history',.0407,6.8],['Video attributes',.0210,2.2],['User history',.00951,5.6],['User profile',-.0018,.8],['User’s taste by topic',-.0021,9.7]];
+const $=i=>document.getElementById(i),A=(s,r=document)=>[...r.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAME={cats:'Cats',food:'Food',music:'Music',cars:'Cars',football:'Football',hiking:'Hiking',plants:'Plants',space:'Space'},LOVE=['cats','food','music'];
+const card=(k,c='')=>`<div class="vid ${c}" data-k="${k}"><svg class="s" aria-hidden="true"><use href="#${k}"/></svg><span class="t">${NAME[k]}</span><svg class="h" aria-hidden="true"><use href="#heart"/></svg></div>`;
+/* hero. Numbers: cases/booking-offline-online/results/zoo_extra.json. Orders are illustrative. */
+const BASE=['cars','space','cats','plants','football','food','hiking','music'];
+const F=[['Tab and hour',.05254,.2,BASE,'Best score, same feed.','It learned when people click, not which video they want. Nothing moves.'],
+['Video history',.0407,6.8,['football','cats','cars','food','space','music','hiking','plants'],'Popular videos rise.','A good choice. It lifts what everyone clicks, and some of that suits this viewer.'],
+['Video attributes',.02099,2.2,['plants','cats','space','hiking','cars','music','football','food'],'A shuffle, a small gain.','Length, format and age of a video say little about who will love it.'],
+['User history',.00951,5.6,['cars','cats','food','space','football','plants','music','hiking'],'Better than its score.','How much each person clicks helps the model read the other signals.'],
+['User profile',-.00178,.8,['space','cars','cats','plants','football','food','hiking','music'],'Hardly any change.','A profile is the same for every video, so it does little to reorder them.'],
+['Taste by topic',-.00212,9.7,['cats','music','food','cars','football','space','plants','hiking'],'Worst score, most clicks.','It knows which topics each person likes. The offline score missed it completely.']];
 const sg=(x,d)=>(x<0?'−':'+')+Math.abs(x).toFixed(d);
-$('pick').innerHTML=F.map((f,i)=>`<li><button data-i="${i}"><span class="n">${f[0]}</span><span class="bars"><span class="b"><i style="--v:${Math.max(f[1],0)/.0525}"></i>${sg(f[1],3)}</span><span class="b real"><i style="--v:0"></i>${sg(f[2],1)}% clicks</span></span></button></li>`).join('');
-const say=['<strong>The best offline score, and almost no extra clicks.</strong><p>Tab and hour tell the model when people click, not which video they want.</p>','<strong>A solid choice: 6.8% more clicks.</strong><p>But a feature that looked useless offline earned more. Look at the last row.</p>','<strong>It helped a little: 2.2% more clicks.</strong><p>The last row had the worst offline score and earned four times as much.</p>','<strong>Better than it looked: 5.6% more clicks.</strong><p>The last row looked useless offline and earned even more.</p>','<strong>Very little: 0.8% more clicks.</strong><p>A profile is the same for every video, so alone it cannot change their order.</p>','<strong>You picked the winner, against the offline score.</strong><p>Knowing which topics each person likes earned 9.7% more clicks.</p>'];
-$('pick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;$('pick').classList.add('open');b.parentNode.classList.add('mine');$('k2').hidden=false;
-  document.querySelectorAll('.pick button').forEach(x=>x.disabled=true);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.b.real i').forEach((x,k)=>x.style.setProperty('--v',F[k][2]/9.7))));
-  $('say').innerHTML=say[i]+'<button class="btn" id="re">Pick again</button>';
-  $('re').onclick=()=>{$('pick').classList.remove('open');b.parentNode.classList.remove('mine');$('k2').hidden=true;$('say').innerHTML='';document.querySelectorAll('.pick button').forEach(x=>x.disabled=false);document.querySelectorAll('.b.real i').forEach(x=>x.style.setProperty('--v',0));b.focus()}};
-// cases/exposure-bias/results/mix.csv
-const M=[['0%',4.66,5.29],['1%',4.50,5.05],['3%',2.22,5.92],['10%',.94,6.65],['30%',.56,6.54]];
-const mix=()=>{const m=M[$('mix').value];$('mv').textContent=m[0];$('mix').setAttribute('aria-valuetext',m[0]+' random');$('op').textContent=m[1].toFixed(1)+'%';$('rg').textContent=m[2].toFixed(1)+'%';$('opb').style.setProperty('--v',m[1]/7);$('rgb').style.setProperty('--v',m[2]/7)};$('mix').oninput=mix;mix();
-// cases/meta-gcr/results/gbm_kuai.json
-const G=[['Planted: 16-point drop',-.692,-.764,-.621,'−0.69%'],['Planted: 5-point drop',-.101,-.139,-.064,'−0.10%'],['Planted: 2-point drop',-.012,-.044,.019,'−0.01%'],['Real clicks',.006,-.025,.035,'+0.01%']],X=v=>4+(v+.78)/.87*380;
-$('forest').innerHTML=`<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="300" stroke="#5a5f80" stroke-dasharray="4 4"/><text x="${X(0)}" y="324" text-anchor="middle">no change</text><text x="4" y="324">context helps</text>`+G.map((g,i)=>{const y=24+i*72,r=i==3;return`<text x="4" y="${y}" font-weight="600" style="font-weight:600;fill:#1d2a94">${g[0]}: ${g[4]}</text><line x1="${X(g[2])}" x2="${X(g[3])}" y1="${y+22}" y2="${y+22}" stroke="#1d2a94" stroke-width="4"/><circle cx="${X(g[1])}" cy="${y+22}" r="8" fill="${r?'#1d2a94':'#fff'}" stroke="#1d2a94" stroke-width="3"/>`}).join('');
+$('feed').innerHTML=BASE.map(k=>card(k,LOVE.includes(k)?'love':'')).join('');
+const order=o=>{const c=A('.vid',$('feed')),was=new Map(c.map(e=>[e,e.getBoundingClientRect()]));
+  o.forEach((k,i)=>{const e=c.find(x=>x.dataset.k==k);e.classList.toggle('on',i<4);$('feed').append(e)});
+  if(!still)c.forEach(e=>{const a=was.get(e),b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:750,easing:'cubic-bezier(.3,1.2,.4,1)'})})};
+order(BASE);
+$('opts').innerHTML=F.map((f,i)=>`<button data-i="${i}" aria-pressed="false">${f[0]}<small>Offline ${sg(f[1],3)}</small><span class="m"><i style="width:${Math.max(3,f[1]/.05254*100)}%"></i></span></button>`).join('');
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=F[b.dataset.i];A('button',$('opts')).forEach(x=>x.setAttribute('aria-pressed',x==b));order(f[3]);
+  $('out').innerHTML=`<div><div class="num">${f[2].toFixed(1)}%</div><b>more clicks</b></div><p><strong>${f[4]}</strong>${f[5]}</p>`;
+  if(innerWidth<821)$('feed').scrollIntoView({block:'start',behavior:still?'auto':'smooth'});else $('out').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})};
+/* 87 models: [within-user AUC on the log, the same on random exposures, clicks per 100 slots, has taste by topic]. results/zoo.json */
+const D=[[0.5,0.5,17.07,0],[0.6063,0.507,18.26,0],[0.5,0.5,17.07,0],[0.5816,0.527,16.77,0],[0.6179,0.5473,20.22,0],[0.5201,0.5279,20.06,1],[0.6079,0.5093,18.31,0],[0.5,0.5,17.07,0],[0.5762,0.5347,17.62,0],[0.6158,0.5487,20.49,0],[0.521,0.5293,20.1,1],[0.6091,0.5095,18.41,0],[0.6417,0.5169,16.14,0],[0.6441,0.5433,19.96,0],[0.6042,0.5313,20.47,1],[0.5858,0.559,20.28,0],[0.6154,0.5508,20.76,0],[0.5397,0.557,21.09,1],[0.6112,0.5464,20.08,0],[0.5583,0.5432,20.54,1],[0.6037,0.5519,20.87,1],[0.6095,0.5126,18.52,0],[0.6422,0.5276,17.27,0],[0.6441,0.5434,20.21,0],[0.605,0.5327,20.54,1],[0.5876,0.5617,20.6,0],[0.6086,0.548,20.62,0],[0.5401,0.5559,21.02,1],[0.6185,0.5491,20.52,0],[0.5553,0.5448,20.7,1],[0.6073,0.5539,21.19,1],[0.6474,0.5514,19.98,0],[0.6489,0.5469,20.45,0],[0.6197,0.57,21.64,1],[0.6456,0.544,19.54,0],[0.6233,0.5372,20.26,1],[0.6344,0.5496,20.87,1],[0.6178,0.5556,21.16,0],[0.583,0.5735,21.73,1],[0.6198,0.564,21.49,1],[0.606,0.5517,21.1,1],[0.6472,0.5546,20.42,0],[0.6473,0.5447,20.3,0],[0.6201,0.5715,21.81,1],[0.6448,0.5472,19.97,0],[0.6234,0.5409,20.47,1],[0.6319,0.5491,20.95,1],[0.611,0.5535,21.09,0],[0.5827,0.5729,21.73,1],[0.6152,0.5607,21.3,1],[0.6039,0.5534,21.17,1],[0.6539,0.5552,20.88,0],[0.6419,0.5722,21.67,1],[0.6476,0.5634,21.28,1],[0.6356,0.551,20.96,1],[0.6263,0.5675,21.74,1],[0.6467,0.555,20.89,0],[0.6412,0.5749,21.95,1],[0.6406,0.5613,21.25,1],[0.6327,0.5512,20.91,1],[0.6139,0.565,21.63,1],[0.6485,0.5711,21.71,1],[0.642,0.5678,21.56,1],[0.6462,0.5665,21.51,1],[0.647,0.567,21.44,1],[0.6348,0.5545,20.56,1],[0.5495,0.4341,14.1,1],[0.6471,0.5487,20.52,0],[0.6455,0.5506,20.59,0],[0.6353,0.5429,20.01,0],[0.5433,0.438,14.23,0],[0.6197,0.5471,20.09,0],[0.6149,0.5462,20.15,0],[0.6039,0.5388,19.28,0],[0.4929,0.4498,14.74,0],[0.61,0.5493,21.0,1],[0.6069,0.5556,21.15,1],[0.5976,0.5451,20.3,1],[0.4742,0.429,14.26,1],[0.5679,0.5368,18.09,0],[0.574,0.5321,17.61,0],[0.5711,0.5332,17.34,0],[0.4944,0.4514,13.83,0],[0.619,0.5488,20.32,0],[0.6185,0.5501,20.83,0],[0.6064,0.5425,20.1,0],[0.4836,0.4412,14.57,0]],R=[[.46,.67],[.42,.585]],X=(v,k)=>40+(v-R[k][0])/(R[k][1]-R[k][0])*590,Y=v=>350-(v-13)/9.6*335;
+$('dots').innerHTML=`<path d="M40 8V352H634" fill="none" stroke="#fff" stroke-width="2"/><text x="634" y="384" text-anchor="end">better offline score</text><text transform="translate(26 8) rotate(-90)" text-anchor="end">more clicks</text>`+D.map(d=>`<circle cx="${X(d[0],0)}" cy="${Y(d[2])}" r="8" fill="${d[3]?'#ffc21a':'#fff'}" stroke="#2b3cff" stroke-width="2"/>`).join('');
+const T=[['0.65','is the correlation over all 87 models. <b>Among close models, the ones teams really choose between, it is 0.02.</b>'],['0.94','is the correlation over the same 87 models. <b>Among close models it is 0.87.</b>']];
+const dots=k=>{A('circle',$('dots')).forEach((c,i)=>{const x=X(D[i][k],k);c.setAttribute('cx',x);c.style.cx=x+'px'});A('button',$('seg')).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));$('cor').textContent=T[k][0];$('cort').innerHTML=T[k][1]};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b)dots(+b.dataset.k)};dots(0);
+/* cases/exposure-bias/results/mix.csv */
+const C=['#ff5a72','#2b3cff','#12a36b','#7a3cff','#ff7a1a','#0fb5c9','#fff','#c41e6a'];let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const div=Array.from({length:100},()=>{const c=[...C.keys()];for(let i=7;i;i--){const j=rnd()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,6)}),ran=div.map(()=>{const a=Array.from({length:6},()=>rnd()*8|0);const j=1+(rnd()*5|0);a[j]=a[j-1];return a}),pick=[...Array(100).keys()].sort((a,b)=>(a*37+11)%101-(b*37+11)%101);
+$('crowd').innerHTML=div.map(()=>'<span>'+'<i></i>'.repeat(6)+'</span>').join('');
+const M=[[0,4.66,5.29,'With no repeats in the old feed, the model overrates its own ideas.'],[1,4.50,5.05,'One random feed in a hundred is not enough to notice.'],[3,2.22,5.92,'Three in a hundred already halve the problem.'],[10,.94,6.65,'Ten in a hundred nearly solve it.'],[30,.56,6.54,'More than ten adds little.']];
+const mix=()=>{const m=M[$('mix').value],s=new Set(pick.slice(0,m[0]));A('#crowd span').forEach((e,i)=>{const r=s.has(i);e.classList.toggle('rnd',r);A('i',e).forEach((c,j)=>c.style.background=C[(r?ran:div)[i][j]])});$('mv').textContent=m[0]+' in 100';$('mix').setAttribute('aria-valuetext',m[0]+' in 100');$('op').textContent=m[1].toFixed(1)+'%';$('rg').textContent=m[2].toFixed(1)+'%';$('mt').textContent=m[3]};$('mix').oninput=mix;mix();
+/* cases/meta-gcr/results/gbm_kuai.json */
+const G=[[-.692,-.764,-.621,'Found','I removed clicks after a repeated topic. The model saw it at once.',.95],[-.101,-.139,-.064,'Found','Fainter, but still clearly there.',.5],[-.012,-.044,.019,'Missed','Too small for this test. An effect this size could hide in the real data.',.2],[.006,-.025,.035,'Nothing','No large effect of the feed on real clicks. A small one is possible: a direct count suggests a repeat costs about half a point.',0]],P=v=>20+(v+.8)/.9*600;
+$('pair').innerHTML=['hiking','cats','cats','food'].map((k,i)=>card(k,i==2?'drop':'')).join('');
+$('ci').innerHTML=`<path d="M${P(0)} 0V72" stroke="#35104a" stroke-width="2" stroke-dasharray="5 5"/><path d="M20 36H620" stroke="#35104a40" stroke-width="2"/><rect class="mv" id="cb" y="30" height="12" rx="6" width="10" fill="#35104a"/><circle class="mv" id="cc" cy="36" r="13" fill="#ff5a72" stroke="#35104a" stroke-width="4"/><text x="${P(0)}" y="100" text-anchor="middle">no help</text><text x="20" y="100">context helps a lot</text>`;
+const plant=i=>{const g=G[i];A('button',$('plant')).forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));$('pv').textContent=g[3];$('pt').innerHTML=g[4]+` <b>Prediction error ${sg(g[0],i==3?3:2)}%.</b>`;$('pair').style.setProperty('--d',g[5]);const b=$('cb'),c=$('cc');b.style.x=P(g[1])+'px';b.style.width=P(g[2])-P(g[1])+'px';c.style.cx=P(g[0])+'px'};
+$('plant').onclick=e=>{const b=e.target.closest('button');if(b)plant(+b.dataset.i)};plant(3);
 }
 </script>
 </body>
