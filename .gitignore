@@ -1,0 +1,6 @@
+data/
+runs/
+*.npz
+*.feather
+*.csv.gz
+__pycache__/
