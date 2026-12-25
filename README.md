@@ -2,6 +2,8 @@
 
 **Do the reasons behind published ranking and recommender claims hold up? Checked on public data, on a CPU.**
 
+**[Open the interactive page](https://hallaai.github.io/ranking-claims-audit/)**
+
 Industry papers report real wins. The *explanation* for a win is often argued rather than tested. Each case here takes one such explanation, finds the simplest rival, and runs the control that separates them.
 
 This is independent work on public data. It does not reproduce any company's system and cannot refute an online A/B result.

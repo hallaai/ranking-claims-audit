@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranking claims audit</title>
+<meta name="description" content="Three published claims from Meta and Booking.com about ranking systems, checked on public data. Pick a feature to ship and see what it did to clicks.">
+<meta property="og:title" content="Ranking claims audit"><meta property="og:description" content="Three published claims about ranking systems, checked on public data."><meta property="og:image" content="https://hallaai.github.io/ranking-claims-audit/assets/preview.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffcbd6'/><rect x='5' y='8' width='22' height='6' fill='none' stroke='%231d2a94' stroke-width='2'/><rect x='4' y='18' width='11' height='8' fill='%231d2a94'/></svg>">
+<style>
+@font-face{font-family:Familjen;src:url(assets/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--pink:#ffcbd6;--ink:#1d2a94;--text:#20243f;--soft:#5a5f80;--line:#cfd3ea;--sheet:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sheet);color:var(--text);font:18px/1.55 Familjen,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{color:var(--ink);font-weight:700;line-height:1.06;letter-spacing:-.022em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6.4vw,76px)}h2{font-size:clamp(31px,4.2vw,48px)}h3{font-size:22px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0 0 16px;max-width:64ch}a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.w{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}
+.hero{background:var(--pink);color:var(--ink);padding-bottom:clamp(36px,5vw,68px)}
+nav{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:clamp(20px,4vw,48px)}nav a{min-height:48px;display:flex;align-items:center;text-decoration:none}nav a:first-child{font-weight:700;margin-right:auto}nav a:hover{text-decoration:underline}
+.hero p{margin-top:18px;font-size:20px}
+.pick{list-style:none;margin:30px 0 0;padding:0;border-top:2px solid var(--ink)}
+.pick button{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr;gap:6px 24px;align-items:center;width:100%;min-height:64px;padding:10px 8px;border:0;border-bottom:1px solid var(--ink);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pick button:hover:not(:disabled),.pick .mine button{background:#ffe3e9}.pick button:disabled{cursor:default}.pick .n{font-weight:600;font-size:20px;line-height:1.2}
+.bars{display:grid;gap:5px}.b{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.1;height:20px}.b i{display:block;height:16px;border:2px solid var(--ink);flex:none;width:calc((100% - 150px)*var(--v));min-width:3px}.b.real i{background:var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}.b.real{display:none}.open .b.real{display:flex}
+.key{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:14px;font-size:16px}.key span{display:flex;align-items:center;gap:9px}.key i{width:26px;height:14px;border:2px solid var(--ink)}.key .f{background:var(--ink)}
+.say{min-height:112px;margin-top:22px}.say p{margin:0 0 14px}.say strong{font-size:clamp(23px,2.6vw,30px);line-height:1.2;display:block;margin-bottom:6px;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);background:none;color:var(--ink);font:600 17px/1.2 Familjen,system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #d1305c;outline-offset:3px}
+.case{padding-block:clamp(52px,7vw,96px);border-bottom:2px solid var(--ink)}.case:last-of-type{border:0}
+.lead{max-width:22ch;max-width:min(100%,800px);margin-bottom:clamp(26px,3.5vw,44px)}.lead p{font-size:20px;margin:16px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
+.fig{margin:0}.fig figcaption{color:var(--soft);font-size:16px;margin-top:14px;max-width:60ch}.fig h3{margin-bottom:16px}
+.r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:18px;align-items:baseline}.r b{color:var(--ink);font-size:26px;line-height:1.1}.r i{grid-column:1/-1;display:block;height:24px;border:2px solid var(--ink);width:calc(100%*var(--v));min-width:4px;transition:width .35s}.r .f{background:var(--ink)}
+label{display:block;font-weight:600;margin-bottom:6px;color:var(--ink)}input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}.ticks{display:flex;justify-content:space-between;font-size:16px;color:var(--soft);margin:-4px 0 26px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:17px Familjen,system-ui,sans-serif;fill:var(--text)}
+.wrong{background:var(--pink);color:var(--ink);padding-block:clamp(52px,7vw,92px)}.wrong .big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin:30px 0;max-width:820px}.wrong b{display:block;margin-bottom:6px;font-size:clamp(29px,6vw,68px);line-height:1;letter-spacing:-.03em}
+ul.plain{padding-left:22px;margin:0}ul.plain li{margin-bottom:12px;max-width:60ch}
+footer{background:var(--ink);color:#fff;padding-block:clamp(44px,6vw,72px)}footer h2{color:#fff}footer p{margin-top:16px}footer a{color:#fff}footer .btn{border-color:#fff;color:#fff}footer .btn:hover{background:#fff;color:var(--ink)}.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.pick button{grid-template-columns:minmax(0,1fr);padding-block:12px}.b i{width:calc((100% - 128px)*var(--v))}nav a:first-child{width:100%}nav{gap:0 22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<nav><a href="#top" id="top">Ranking claims audit</a><a href="#booking">Booking.com</a><a href="#bias">Meta: training logs</a><a href="#context">Meta: context</a><a href="https://github.com/hallaai/ranking-claims-audit">Code</a></nav>
+<h1>Which feature would you ship?</h1>
+<p>Six groups of features for a video recommender. The bars show how much each one improved the offline score, the number teams look at before launch. Pick one to see what it did to clicks.</p>
+<ul class="pick" id="pick"></ul>
+<div class="key"><span><i></i>Offline score (AUC within each user)</span><span id="k2" hidden><i class="f"></i>Clicks</span></div>
+<div class="say" id="say" aria-live="polite"></div>
+</div></header>
+<main>
+<section class="case" id="booking"><div class="w">
+<div class="lead"><h2>Booking.com says offline scores barely track business results</h2><p>In a 2019 paper, their engineers compared offline gains with live test results and found no clear link: a correlation of −0.1. I see something similar between close models. It mostly goes away when the score is computed on videos shown at random.</p></div>
+<div class="two"><figure class="fig"><h3>How well a better offline score predicts more clicks</h3>
+<div class="r"><span>Scored on the normal log</span><b>0.15</b><i style="--v:.15"></i></div>
+<div class="r"><span>Scored on randomly shown videos</span><b>0.87</b><i class="f" style="--v:.87"></i></div>
+<figcaption>Correlation between pairs of similar models, where 1 is a perfect match. Intervals: 0.03 to 0.28, and 0.79 to 0.93. The first score is overall AUC. The second is AUC within each user, which reaches only 0.02 on the normal log. It also has a built-in advantage: clicks were measured on the same random videos.</figcaption></figure>
+<div><p>A normal log records what the old system chose to show, on many different screens. A feature such as the time of day explains <em>when</em> people click. It says little about <em>which</em> video they would click, so it hardly changes the order.</p><p>I trained 87 models on a public log from the video app Kuaishou, then measured each one on 1.19 million videos that users were shown at random.</p><p>Before trusting an offline gain, ask whether the feature can change the order of the items at all.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/booking-offline-online">Read the Booking.com case</a></div></div>
+</div></section>
+<section class="case" id="bias"><div class="w">
+<div class="lead"><h2>Meta argues that learning from another system’s feed does little harm</h2><p>That holds if the old feed contained the situations the new model will create. If it never showed two videos on one topic, the model cannot learn that people tire of them, and it promises too much.</p></div>
+<div class="two"><figure class="fig"><h3>Add some randomness to the old feed</h3>
+<label for="mix">Share of feeds built at random: <span id="mv">0%</span></label><input type="range" id="mix" min="0" max="4" step="1" value="0" aria-describedby="mc"><div class="ticks" aria-hidden="true"><span>0%</span><span>1%</span><span>3%</span><span>10%</span><span>30%</span></div>
+<div class="r"><span>Over-promise</span><b id="op"></b><i id="opb"></i></div>
+<div class="r"><span>Real gain, out of about 7% possible</span><b id="rg"></b><i class="f" id="rgb"></i></div>
+<figcaption id="mc">A simulator I wrote, where the truth is known. The old feed avoids repeating a topic. Between 0% and 1% the difference is noise. Both bars use the same scale.</figcaption></figure>
+<div><figure class="fig"><h3>The same gap in real data</h3>
+<div class="r"><span>Click rate the model promised</span><b>44%</b><i style="--v:.876"></i></div>
+<div class="r"><span>Click rate it got</span><b>18%</b><i class="f" style="--v:.361"></i></div>
+<figcaption>A model trained on the normal Kuaishou log, tested on videos shown at random. This is a harder jump than Meta’s, where another system picks the candidates first.</figcaption></figure>
+<a class="btn" style="margin-top:24px" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/exposure-bias">Read the training log case</a></div></div>
+</div></section>
+<section class="case" id="context"><div class="w">
+<div class="lead"><h2>Meta’s new model looks at what is already in the feed. On public data I see no gain from that</h2><p>Meta reports 0.60% more watch time from it on its own apps, and I cannot check that. On a public log, knowing the earlier videos did not improve click prediction.</p></div>
+<div class="two"><figure class="fig"><h3>Change in prediction error from adding context</h3><svg id="forest" viewBox="0 0 400 330" role="img" aria-label="Change in prediction error. Planted 16-point effect: minus 0.69 percent. Planted 5-point effect: minus 0.10 percent. Planted 2-point effect: minus 0.01 percent, not distinguishable from zero. Real clicks: plus 0.006 percent, not distinguishable from zero."></svg>
+<figcaption>Dots are estimates and lines are 95% intervals. Further left means context helped more.</figcaption></figure>
+<div><p>A test that finds nothing has to prove it can find something. So I planted a fake effect: I removed some clicks after a repeated topic and asked the model to notice.</p><p>It clearly found a drop of 5 percentage points and missed one below 2. So a large effect of this kind is ruled out in this data. A small one is not. A direct count suggests that a repeat costs about half a point.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr">Read the context case</a></div></div>
+</div></section>
+<section class="wrong"><div class="w"><h2>My first version of that test was blind</h2>
+<p style="margin-top:16px;font-size:20px">I had already published “context adds nothing” from a small neural network. Then I ran the planted test on it.</p>
+<div class="big"><div><b>16 points</b>drop in clicks that I planted</div><div><b>0.001 points</b>drop that the network learned</div></div>
+<p>It would have said “no effect” whatever the data held. I replaced the test, corrected the write-up and made planted effects a standing rule for every case.</p><a class="btn" href="https://github.com/hallaai/ranking-claims-audit/tree/main/cases/meta-gcr#what-was-wrong-with-the-first-version">See what went wrong</a></div></section>
+<section class="case"><div class="w two"><h2>What this cannot show</h2><ul class="plain"><li>The real-data tests use one video app. Travel, shopping and banking may behave differently.</li><li>Clicks on random videos stand in for a live test. They are not one.</li><li>Nothing here disproves the live results that Meta or Booking.com reported.</li><li>I could not open the full Booking.com paper, so its figures come from an excerpt.</li></ul></div></section>
+</main>
+<footer><div class="w"><h2>Run it yourself</h2><p>All the code and results are public. Everything ran on two processor cores, without a graphics card.</p><div class="act"><a class="btn" href="https://github.com/hallaai/ranking-claims-audit">Open the code on GitHub</a><a class="btn" href="https://hallaai.github.io/hallaai/">More by Sergei Aleshkin</a></div>
+<p style="margin-top:34px;font-size:16px">Papers: <a href="https://arxiv.org/abs/2612.25623">Generative Contextual Ranking</a> (Meta AI, 2026) and 150 Successful Machine Learning Models (Booking.com, KDD 2019). Data: KuaiRand. Independent work, not affiliated with either company.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+// average effect of adding each feature block: cases/booking-offline-online/results/zoo_extra.json
+const F=[['Tab and hour',.05254,.2],['Video history',.0407,6.8],['Video attributes',.0210,2.2],['User history',.00951,5.6],['User profile',-.0018,.8],['User’s taste by topic',-.0021,9.7]];
+const sg=(x,d)=>(x<0?'−':'+')+Math.abs(x).toFixed(d);
+$('pick').innerHTML=F.map((f,i)=>`<li><button data-i="${i}"><span class="n">${f[0]}</span><span class="bars"><span class="b"><i style="--v:${Math.max(f[1],0)/.0525}"></i>${sg(f[1],3)}</span><span class="b real"><i style="--v:0"></i>${sg(f[2],1)}% clicks</span></span></button></li>`).join('');
+const say=['<strong>The best offline score, and almost no extra clicks.</strong><p>Tab and hour tell the model when people click, not which video they want.</p>','<strong>A solid choice: 6.8% more clicks.</strong><p>But a feature that looked useless offline earned more. Look at the last row.</p>','<strong>It helped a little: 2.2% more clicks.</strong><p>The last row had the worst offline score and earned four times as much.</p>','<strong>Better than it looked: 5.6% more clicks.</strong><p>The last row looked useless offline and earned even more.</p>','<strong>Very little: 0.8% more clicks.</strong><p>A profile is the same for every video, so alone it cannot change their order.</p>','<strong>You picked the winner, against the offline score.</strong><p>Knowing which topics each person likes earned 9.7% more clicks.</p>'];
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;$('pick').classList.add('open');b.parentNode.classList.add('mine');$('k2').hidden=false;
+  document.querySelectorAll('.pick button').forEach(x=>x.disabled=true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.b.real i').forEach((x,k)=>x.style.setProperty('--v',F[k][2]/9.7))));
+  $('say').innerHTML=say[i]+'<button class="btn" id="re">Pick again</button>';
+  $('re').onclick=()=>{$('pick').classList.remove('open');b.parentNode.classList.remove('mine');$('k2').hidden=true;$('say').innerHTML='';document.querySelectorAll('.pick button').forEach(x=>x.disabled=false);document.querySelectorAll('.b.real i').forEach(x=>x.style.setProperty('--v',0));b.focus()}};
+// cases/exposure-bias/results/mix.csv
+const M=[['0%',4.66,5.29],['1%',4.50,5.05],['3%',2.22,5.92],['10%',.94,6.65],['30%',.56,6.54]];
+const mix=()=>{const m=M[$('mix').value];$('mv').textContent=m[0];$('mix').setAttribute('aria-valuetext',m[0]+' random');$('op').textContent=m[1].toFixed(1)+'%';$('rg').textContent=m[2].toFixed(1)+'%';$('opb').style.setProperty('--v',m[1]/7);$('rgb').style.setProperty('--v',m[2]/7)};$('mix').oninput=mix;mix();
+// cases/meta-gcr/results/gbm_kuai.json
+const G=[['Planted: 16-point drop',-.692,-.764,-.621,'−0.69%'],['Planted: 5-point drop',-.101,-.139,-.064,'−0.10%'],['Planted: 2-point drop',-.012,-.044,.019,'−0.01%'],['Real clicks',.006,-.025,.035,'+0.01%']],X=v=>4+(v+.78)/.87*380;
+$('forest').innerHTML=`<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="300" stroke="#5a5f80" stroke-dasharray="4 4"/><text x="${X(0)}" y="324" text-anchor="middle">no change</text><text x="4" y="324">context helps</text>`+G.map((g,i)=>{const y=24+i*72,r=i==3;return`<text x="4" y="${y}" font-weight="600" style="font-weight:600;fill:#1d2a94">${g[0]}: ${g[4]}</text><line x1="${X(g[2])}" x2="${X(g[3])}" y1="${y+22}" y2="${y+22}" stroke="#1d2a94" stroke-width="4"/><circle cx="${X(g[1])}" cy="${y+22}" r="8" fill="${r?'#1d2a94':'#fff'}" stroke="#1d2a94" stroke-width="3"/>`}).join('');
+}
+</script>
+</body>
+</html>
