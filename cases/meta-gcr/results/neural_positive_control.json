@@ -1,0 +1,26 @@
+{
+ "plant": 0.3,
+ "rows": 315792,
+ "repeat_share": 0.06605613821756093,
+ "real_rate_repeat": 0.37636625119846595,
+ "true_drop": 0.1612998219421997,
+ "learned_drop": 9.346132173959631e-06,
+ "other_rows_shift": 6.997933724051109e-06,
+ "pointwise_pred_repeat": 0.5693554878234863,
+ "context_pred_repeat": 0.5682318210601807,
+ "ne_C_vs_B_all": [
+  -0.071,
+  -0.088,
+  -0.053
+ ],
+ "ne_C_vs_B_repeat": [
+  -0.107,
+  -0.155,
+  -0.064
+ ],
+ "ne_C_vs_hidden_repeat": [
+  -0.001,
+  -0.002,
+  0.001
+ ]
+}

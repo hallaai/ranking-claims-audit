@@ -23,6 +23,11 @@ Y = np.stack([A[t] for t in TASKS], 1).astype(np.int8)
 ratio = np.digitize(A["play_time_ms"] / np.maximum(A["duration_ms"], 1000), [.02, .1, .25, .5, .8, 1.0, 1.5])
 ACT = (Y[:, 0] + 2 * Y[:, 1] + 4 * Y[:, 2] + 8 * Y[:, 3] + 16 * Y[:, 4]).astype(np.int32) * 8 + ratio
 AGE = A["time_ms"]
+# Positive control: PLANT=0.3 turns 30% of clicks into non-clicks when the previous video of the slate has the same first topic.
+# History inputs (ACT) stay untouched. A model that can use context must then show it.
+PLANT = float(os.environ.get("PLANT", 0)); tag_ = I["t1"][vid]
+REP = np.r_[False, (tag_[1:] == tag_[:-1]) & ~A["start"][1:].astype(bool)] & (tag_ > 0)
+if PLANT: Y[REP & (np.random.default_rng(777).random(N) < PLANT), 0] = 0
 def windows(K, hold=64):
     """training: non-overlapping [history 200 | K slates]; test: the last `hold` slates of each user, 8 at a time, and one at a time for the last 8"""
     tr, te8, te1 = [], [], []

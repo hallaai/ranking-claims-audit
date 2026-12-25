@@ -32,8 +32,7 @@ Check against the source (KuaiRand paper, Gao et al.):
 
 Check against the paper (Liu et al., ICLR 2025):
 - impressions = 38,245,315 rows ✓ (exact)
-- label totals are within 0.1–1.6% of the paper's (e.g. effective_view
-  14,407,432 vs 14,407,527). The small gap is disclosed, not hidden; it does not
-  affect any conclusion here, all of which are within-user contrasts.
+- label totals are 0–1.6% below the paper's (e.g. effective_view
+  14,407,432 vs 14,407,527). I do not know the cause of the small gap.
 
 Never load `.pkl` files from third-party mirrors.

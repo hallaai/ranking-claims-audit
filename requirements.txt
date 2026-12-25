@@ -1,0 +1,9 @@
+numpy
+pandas
+pyarrow
+duckdb
+scikit-learn
+catboost
+huggingface_hub
+matplotlib
+torch

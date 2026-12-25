@@ -4,3 +4,4 @@ runs/
 *.feather
 *.csv.gz
 __pycache__/
+/data

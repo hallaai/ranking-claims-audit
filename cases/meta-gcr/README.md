@@ -1,178 +1,96 @@
-# Case: Meta GCR — when does a contextual reranker actually beat a simple one?
+# Case: Meta GCR, does slate context help a reranker?
 
-*A case in [ranking-claims-audit](../../). Claim → suspected confound → controlled
-test → breakpoint.*
+*A case in [ranking-claims-audit](../../).*
 
-This repo takes one industrial claim — Meta's *Generative Contextual Ranking* (GCR),
-a reranker that builds a feed one slot at a time so each item is scored in the
-context of the items already placed above it — and asks a narrower question than the
-paper does:
+**Verdict: on public KuaiRand-1K, knowing which videos came earlier in the slate adds nothing measurable to click prediction, and the test would have found a large effect (about 5 points after a topic repeat), though not a small one.** This says nothing against Meta's online result, which comes from their own traffic.
 
-> The context pathway is expensive to serve (you rescore after every slot). **What
-> does it buy that a pointwise model plus a position signal and a cheap repeat
-> counter does not?** And where is the breakpoint past which it starts to matter?
+> **Correction, 25 December 2026.** The first version of this case drew the same conclusion from small transformers. A positive control showed that those models could not detect context even when I planted a strong effect, so they were no evidence at all. I also claimed that a position embedding reproduces the paper's "gain grows with position" pattern; the stronger test does not support that, and I withdraw it. Details are [below](#what-was-wrong-with-the-first-version).
 
-Everything here runs on **2 CPU cores, no GPU**. The point is not to beat Meta's
-numbers; it is to isolate *why* a contextual reranker helps, with controls the
-original A/B test could not run.
+## The claim
 
-> ⚠️ This is an independent re-analysis on public data, not a reproduction of Meta's
-> production system or its A/B test. See [Limitations](#limitations). Data was pulled
-> from public Hugging Face mirrors and checked against the papers, because the
-> official RecFlow host was unreachable from the machine this ran on — see
-> [DATA.md](DATA.md).
+*Generative Contextual Ranking* (Meta AI, arXiv 2612.25623) builds a feed one slot at a time and scores each item given the items already placed.
 
----
+- Online, against a generator–evaluator reranker: watch time +0.60%, reported as significant.
+- Offline, on Meta's data, the gain over a pointwise model beyond position 5 is 7–10 times the gain at position 1.
+- On public KuaiRand (their Table 4), about +0.001 click AUC over a pointwise baseline, from one seed and one epoch.
 
-## What the paper actually claims
+A slot-by-slot model also learns *position*, and earlier items hint at the user's *current interests*. The question is whether the content of the slate itself matters.
 
-So the challenge is aimed at the right target (an earlier draft of mine leaned on a
-second-hand summary and got this wrong):
+## The test
 
-- **Online A/B** vs a generator–evaluator reranker: watch time **+0.60%**, views
-  +0.23%, reshares +2.84%, follows +4.85%, reported significant.
-- **Offline, the gain grows with slate position.** Normalized-entropy gain of GCR
-  over a pointwise model is small at position 1 and **7–10× larger beyond position 5**
-  (their Table 1). The paper attributes the position-1 part to extra layers/features,
-  and the rest to context.
-- **Public benchmark (KuaiRand, their Table 4): the gain is tiny.** GCR vs the strong
-  HSTU pointwise baseline is about **+0.001 click AUC**, from a **single seed, one
-  epoch**. The headline evidence is the online test, not this.
-- **Exposure bias** (training on logged slates, generating its own at serving) is
-  argued in three paragraphs, with no experiment.
+Gradient-boosted trees, trained on 2.5 million impressions and tested on the last 64 slates of each user. All models know the user's history before the slate, the video and the hour.
 
-The honest weak point: *a causal prefix also encodes position.* If the offline gain
-grows with position, is it context — or just the model learning "slot 6 behaves
-differently from slot 1"? That is what this repo tests.
+| Model | Also sees |
+|---|---|
+| position | slot number |
+| **context** | slot number + the earlier videos of this slate: topic repeats, same author or music, durations, how much the user likes their topics |
+| **fake context** | slot number + the same features computed from the user's *previous* slate |
 
----
+**Positive control.** I cancelled a share of the clicks that follow a video on the same topic, then asked the models to find it.
 
-## The three claims under test
+## Results
 
-1. **Does slate context matter, or is it position in disguise?**
-   Matched small transformers (width 64, 8 blocks) that differ *only* in what a
-   candidate may attend to:
+Change in log loss on clicks against the *position* model (negative is better), 95% interval, users resampled:
 
-   | tag | name | a candidate sees |
-   |----|------|------------------|
-   | A | pointwise | user history + itself |
-   | B | + position | A + its slot number |
-   | G | GCR-style context | A + earlier items in the slate (no slot number) |
-   | C | context + position | G + slot number |
-   | D | **fake context** | C, but trained with another user's items as the "prefix" |
-   | E | repeat counts | B + how many earlier items share its topic/music |
+| Data | Model | All slots | Slot 6 and later |
+|---|---|---|---|
+| planted drop of 16.2 points | context | **−0.69%** (−0.76 to −0.62) | −0.83% (−1.00 to −0.65) |
+| planted drop of 5.4 points | context | **−0.10%** (−0.14 to −0.06) | −0.17% (−0.25 to −0.08) |
+| planted drop of 1.6 points | context | −0.01% (−0.04 to +0.02) | −0.11% (−0.18 to −0.03) |
+| **real clicks** | **context** | **+0.006%** (−0.025 to +0.035) | −0.05% (−0.12 to +0.03) |
+| real clicks | fake context | −0.07% (−0.11 to −0.04) | −0.16% (−0.26 to −0.07) |
 
-   Plus a test-time probe on the trained C: **hide** the prefix, or **replace** it
-   with another slate's items, and see if predictions move.
+Long views give the same picture: context +0.004% (−0.031 to +0.039), fake context −0.05% (−0.09 to −0.02).
 
-2. **Is a simple baseline enough?** B and E are the "simple" side: a slot embedding
-   and a hand-made repeat counter, no per-slot rescoring.
+**Sensitivity.** An effect of about 5 points after a topic repeat is clearly found; one of 1.6 points is not. So the result rules out large effects of this kind, not small ones.
 
-3. **Does greedy decoding cost you anything?** A simulator with a *known* true slate
-   value compares greedy vs beam vs a repeat-penalty vs the oracle, and sweeps the
-   conditions to find the breakpoint.
 
----
+- **Real context adds nothing to click prediction**, at any slot.
+- **Fake context helps slightly**, and more in later slots. Recent slates carry a little information about the user's current interests. A gain that grows with position can therefore appear without any interaction inside the slate.
 
-## Findings
+**A direct count finds a small effect.** Within the same user, topic, slot and period, a video that follows one on the same topic is clicked 0.56 points less (standard error 0.11, base rate 47%). The placebo, where the *next* video shares the topic, gives −0.10 (0.12). So repetition probably does cost about half a point, on the 7% of impressions it touches. That is too little to improve prediction.
 
-### KuaiRand-1K — context adds nothing once position is in the model
+## RecFlow cannot answer this question
 
-Held-out, averaged over users, within-user bootstrap 95% CI. Headline = normalized
-entropy change vs pointwise (negative = better), and click AUC.
+RecFlow, a natural dataset for the job, does not record display order: its `index` field is only the rerank and rank indices packed together. Only an order-free question is possible. One more shown video of the same broad category goes with 0.9–1.8% fewer effective views; the same *narrow* category goes with 1.0–2.2% more. These are associations, not causal effects.
 
-*(seed-0 numbers; the table is regenerated by `kuairand/analyse_kuai.py` →
-`results/results_kuai.json`. Differences are at the 0.0001–0.001 AUC level — the same
-scale as the paper's own public-benchmark gain.)*
+## Where context would pay off: a simulator
 
-- **Context alone (G) ≈ pointwise (A).** Click AUC identical (0.7392); no systematic
-  NE gain at any position.
-- **Position (B) reproduces the paper's position pattern by itself:** worse at
-  position 1 (+1.0% NE on clicks), better at position 6+ (−1.3%), overall flat. No
-  context needed to get the "gain grows with position" shape.
-- **Context + position (C) = position (B)** on clicks and long-view, to 4 decimals.
-  The one exception is **likes** (a 2.5% signal): context buys a sliver, ~+0.0003
-  AUC over B — real but tiny, and the opposite sign to what E does.
-- **The decisive one — the context pathway is dead.** Take trained model C and at
-  test time hide the prefix, or swap in a *different user's* items: click/long-view
-  AUC and NE change by **0.0000**. The learned model does not use the content of the
-  items above; it uses their count/position.
-- **Training on fake context (D)** keeps the same position pattern — confirming the
-  signal is position, not content.
-- **Hand-made repeat counts (E)** give nothing on clicks and *hurt* likes (a 2.5%
-  positive rate overfits). A cheap counter is not a free win here either.
+With a known truth, relative to a pointwise ranking and with 6 slots:
 
-**Read:** on this public dataset the breakpoint is **not reached**. Pointwise +
-position is the whole story; the expensive context pathway is redundant. This is
-consistent with — and sharpens — the paper's own tiny public-benchmark gain.
+| Context strength | Kind of context | Repeat penalty | Greedy, context model | Beam search |
+|---|---|---|---|---|
+| weak (0.04) | topic pairs only | 0.0% | 0.3% | 0.9% |
+| medium (0.08) | topic pairs only | 0.0% | 1.2% | 2.4% |
+| medium (0.08) | repeats only | 0.15% | 0.15% | 0.2% |
+| strong (0.2) | topic pairs only | 0.0% | 5.9% | 9.0% |
+| strong (0.2) | repeats only | 0.9% | 0.9% | 0.9% |
 
-### RecFlow — the log has no display order (a finding in itself)
+- If the only context effect is boredom with repeats, a one-line penalty captures all of it.
+- If topics help or hurt each other in richer ways, a context model wins, and greedy decoding leaves a third to two thirds of the beam-search gain behind.
+- The context has to be learned. With mixed context of strength 0.04, a greedy context model was *worse* than pointwise until it had seen about 10,000 examples of each topic pair.
 
-RecFlow stores `index == rerank_index<<16 | rank_index`; 100% of rows, and 97.7% of
-requests are in descending `rerank_index`, not the order the user saw. Median
-`rerank_index` of a *shown* item is 13, and only 43% of shown items are in the
-reranker's top 10. **So "did the previous item change this one?" cannot be asked on
-RecFlow** — only a set-level, order-free question. Controlling for user × category ×
-slate size × period, an extra same-`category_level_one` item in the slate moves
-effective-view about **−1 to −2%** (mild fatigue), while same-`category_level_two`
-moves it **+1 to +2%** (a themed slate helps). Both small; both real; neither needs a
-generative decoder to capture. (`recflow/direct_recflow.py`.)
+## What was wrong with the first version
 
-### Simulator — where the breakpoint is
+I trained matched transformers (width 64, one pass over about 30,000 training windows, close to the paper's public setup) and found that hiding the earlier videos did not change the results. With a planted drop of 16.1 points after a repeat, the same architecture learned a drop of 0.001 points. It would have reported "no context effect" whatever the data said.
 
-With a known true slate value, greedy-contextual, beam, and a pointwise + repeat-
-penalty policy are each scored against the oracle, sweeping context strength `g`, the
-share `r` of that context a plain repeat-counter can express, slate length, and an
-exit model. (`simulator/sim.c`, grids in `results/`.) The pattern:
+The paper's public experiment uses a model of similar size and training budget, so it may have the same blind spot. I have not run their code, so this is a question, not a finding. The old numbers stay in `results/results_kuai.json` for the record.
 
-- **Weak context (small `g`):** every policy is within noise of pointwise. Don't pay
-  for a reranker. (This is where KuaiRand sits.)
-- **Strong, *repeat-shaped* context (`r→1`):** a one-line repeat penalty captures
-  almost all of the available gain; greedy-contextual barely beats it.
-- **Strong, *content-shaped* context (`r` small, large `g`), long slates, with a user
-  exit model:** this is the only region where the contextual model pulls clearly
-  ahead of the penalty — and where **beam/lookahead beats greedy** by a widening
-  margin, because greedy commits to slot 1 before it knows the tail. That is the
-  breakpoint, and it is exactly where greedy decoding (what GCR serves) starts to
-  leave value on the table.
+## Limits
 
----
+- One public dataset with 1,000 users. The paper itself calls KuaiRand's row order a "position proxy"; I found no sign of sorting, but display order is not documented.
+- The context features are hand-made. A richer interaction could escape them.
+- Prediction quality is tested here, not the value of a reranked feed.
 
-## Reproduce
+## Run it
 
 ```bash
-pip install torch numpy pandas pyarrow duckdb huggingface_hub   # CPU torch is fine
-# KuaiRand
-python kuairand/prep.py          # downloads logs, builds data/tab1.npz  (checks row counts)
-python kuairand/prep2.py         # item features
-python kuairand/direct_kuai.py   # model-free repeat effect
-python kuairand/placebo_kuai.py  # placebo + null for the above
-for m in A B G C D E; do for s in 0 1 2; do python kuairand/model_kuai.py --mode $m --seed $s --K 8; done; done
-python kuairand/analyse_kuai.py  # -> results/results_kuai.json
-# RecFlow (needs the daily feather files in data/realshow/)
-python recflow/direct_recflow.py
-# Simulator
-cc -O3 -march=native simulator/sim.c -o sim -lm && bash simulator/grid.sh
+pip install -r ../../requirements.txt
+python kuairand/prep.py && python kuairand/prep2.py    # downloads and prepares the data
+python kuairand/gbm_kuai.py                            # main test, about 45 min on 2 CPU cores
+python kuairand/direct_kuai.py && python kuairand/placebo_kuai.py
+gcc -O3 -march=native -o sim simulator/sim.c -lm && bash simulator/grid.sh ./sim results
+python recflow/direct_recflow.py                       # needs RecFlow files, see DATA.md
 ```
 
-One K=8 model is ~12 min on 2 cores (bf16). Run them **one at a time** — two
-processes share the two cores and each crawls.
-
-## Limitations
-
-- One public dataset per claim; KuaiRand-1K is 991 users. Not Meta's data, model
-  scale, or traffic.
-- KuaiRand's row order is the paper's own **"position proxy"**, not a logged layout.
-  The slate is reconstructed from same-timestamp runs.
-- Candidate outcomes are never model inputs, but exposure is still logged under the
-  production policy — the standard offline-RL caveat applies.
-- The simulator is a model, not evidence about Meta; it says where a breakpoint
-  *would* be, not that Meta is on the wrong side of it. The online +0.6% watch-time
-  result is not something an offline CPU study can refute.
-
-## Credits
-
-- GCR: *Generative Contextual Ranking*, Liu, Hu et al., Meta AI (arXiv 2612.25623).
-- RecFlow: Liu et al., ICLR 2025. KuaiRand: Gao et al. Data via public mirrors (see
-  [DATA.md](DATA.md)).
-- Independent analysis by [@hallaai](https://github.com/hallaai).
+The first version: `kuairand/model_kuai.py`, `kuairand/analyse_kuai.py`; its positive control: `kuairand/plant_eval.py`.

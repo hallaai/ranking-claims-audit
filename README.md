@@ -1,48 +1,35 @@
 # ranking-claims-audit
 
-**CPU-scale audits of industrial ranking & reranking claims — isolating the real
-effect from the artifact.**
+**Do the reasons behind published ranking and recommender claims hold up? Checked on public data, on a CPU.**
 
-Big recommender and ranking papers report wins (online A/B lifts, offline AUC/NE
-gains). The number is usually real; the *attribution* often isn't. A gain credited to
-a clever mechanism can instead come from position, exposure logging, extra
-features/layers, or plain seed noise. This repo takes one claim at a time and runs the
-control the original paper didn't — all on **2 CPU cores, no GPU**, on public data.
+Industry papers report real wins. The *explanation* for a win is often argued rather than tested. Each case here takes one such explanation, finds the simplest rival, and runs the control that separates them.
 
-Every case follows the same four steps:
-
-1. **Claim** — what the paper says the mechanism buys, stated against the right target.
-2. **Suspected confound** — the simpler thing that could produce the same number.
-3. **Controlled test** — matched models/analyses that differ *only* in the mechanism,
-   plus a placebo and a known-truth simulator where possible.
-4. **Breakpoint** — the conditions under which the mechanism actually starts to matter.
-
-This is independent re-analysis on public data, not a reproduction of any company's
-production system or A/B test. An offline CPU study can't refute an online lift; it can
-say whether the *offline* evidence supports the stated cause.
+This is independent work on public data. It does not reproduce any company's system and cannot refute an online A/B result.
 
 ## Cases
 
-| # | Case | Claim under test | Finding (short) |
-|---|------|------------------|-----------------|
-| 1 | [**meta-gcr**](cases/meta-gcr/) | Meta's *Generative Contextual Ranking*: scoring each item in the context of items already placed beats pointwise | On public KuaiRand the context pathway adds ~0 over pointwise+position — hiding or scrambling the prefix of a trained contextual model changes predictions by 0–4 decimals. The "gain grows with position" shape is reproduced by a position embedding alone. A known-truth simulator locates where context and beam search *would* matter. |
+| Claim | Verdict | Key number |
+|---|---|---|
+| [Meta GCR](cases/meta-gcr/): scoring an item in the context of the slate improves prediction | **Not visible on public KuaiRand-1K**, in a test that detects a planted 5-point drop | log-loss change +0.006% (−0.025 to +0.035) |
+| [Booking.com](cases/booking-offline-online/): offline gains hardly correlate with business gains | **Reproduced for close models, but fixable** with a slice of random traffic | r = 0.15 on the production log, 0.87 on random exposures |
+| [Meta GCR](cases/exposure-bias/): training on another system's slates has limited impact | **Only if the log contains the situations the model will create** | over-promise 0.3% against 4.9% |
 
-*(more to come — e.g. Booking.com's A/B methodology claims, exposure-bias corrections.)*
+**The common thread:** in two of the three cases the limit was the *log*, not the model. A little random traffic was the cheapest remedy in both.
 
-## Method notes
+## Rules I follow
 
-- **Matched architectures.** Models differ only in the candidate attention mask, so a
-  gap is the mechanism, not capacity.
-- **Test-time ablations.** Hide or scramble the input the mechanism depends on, on the
-  *same trained model*, to see whether it was ever used.
-- **Within-unit contrasts + bootstrap.** Effects measured within user × context ×
-  position, resampling users for CIs, so taste and position can't masquerade as the
-  effect.
-- **Known-truth simulator.** When field data can't separate causes, a simulator with a
-  defined true value shows where each policy wins.
+1. State the claim from the original paper, and say so when I could not read it in full.
+2. Name the simplest rival explanation before running anything.
+3. **Run a positive control.** A test that finds nothing must first show it can find something. The first version of the GCR case skipped this and had to be [corrected](cases/meta-gcr/#what-was-wrong-with-the-first-version).
+4. Use placebos, and intervals that resample users or models.
+5. Say what the test cannot show.
 
-## Credits
+## Run it
 
-Independent analysis by [@hallaai](https://github.com/hallaai). Data comes from public
-mirrors; each case's `DATA.md` lists sources, revisions, and the checks against the
-original papers.
+```bash
+pip install -r requirements.txt
+```
+
+Each case lists its own commands. Everything ran on 2 CPU cores with 8 GB of memory. Data is downloaded from public copies on Hugging Face and is not stored here; [DATA.md](cases/meta-gcr/DATA.md) lists the KuaiRand-1K and RecFlow sources. KuaiRand-Pure comes from `valeriol29/KuaiRand-Star`; its row counts match the official description (1,436,609 + 1,186,059).
+
+By [Sergei Aleshkin](https://github.com/hallaai).
